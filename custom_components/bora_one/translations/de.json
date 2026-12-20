@@ -1,0 +1,579 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "BORA One hinzufügen",
+        "description": "Ein BORA-Kochfeld über Bluetooth verbinden oder ein simuliertes Kochfeld hinzufügen, um die Integration auszuprobieren.",
+        "menu_options": {
+          "bluetooth_pick": "BORA-Kochfeld (Bluetooth)",
+          "demo": "Demo-Kochfeld (simuliert)"
+        }
+      },
+      "bluetooth_pick": {
+        "title": "Kochfeld auswählen",
+        "data": {
+          "address": "Kochfeld"
+        }
+      },
+      "pair": {
+        "title": "Mit {name} koppeln",
+        "description": "1. Schalte das Kochfeld ein. Die **Connect**-Taste am Kochfeld muss schwach leuchten (Konnektivität aktiviert).\n2. Schalte am Handy Bluetooth aus, damit die BORA-One-App das Kochfeld nicht belegt.\n3. Klicke auf **Absenden** und beobachte das Kochfeld. Sobald die **Connect**-Taste pulsiert, tippe einmal darauf, um das Koppeln zu erlauben. Pulsiert sie nie, konnte Home Assistant das Kochfeld nicht erreichen.\n\nHome Assistant liest nur den Status des Kochfelds; es steuert es nie."
+      }
+    },
+    "error": {
+      "pairing_failed": "Das Koppeln wurde am Kochfeld nicht bestätigt. Versuche es erneut und tippe auf die pulsierende Connect-Taste. Details: {error}",
+      "cannot_connect": "Keine Verbindung zum Kochfeld. Prüfe, ob es eingeschaltet und in Reichweite des Bluetooth-Adapters ist und ob am Handy Bluetooth ausgeschaltet ist. Details: {error}",
+      "unknown": "Unerwarteter Fehler: {error}",
+      "pairing_in_progress": "Das Koppeln mit diesem Kochfeld läuft bereits. Warte, bis es abgeschlossen ist."
+    },
+    "abort": {
+      "already_configured": "Dieses Kochfeld ist bereits eingerichtet.",
+      "no_devices_found": "Kein BORA-Kochfeld gefunden. Schalte das Kochfeld ein und prüfe, ob Home Assistant einen Bluetooth-Adapter oder -Proxy in der Nähe hat.",
+      "not_supported": "Dieses Gerät ist kein unterstütztes BORA-Kochfeld.",
+      "reauth_successful": "Kopplung erneuert."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "name": "Bluetooth-Verbindung"
+      },
+      "cooking": {
+        "name": "Kochen"
+      },
+      "residual_heat": {
+        "name": "Restwärme"
+      },
+      "paused": {
+        "name": "Pausiert"
+      },
+      "child_lock": {
+        "name": "Kindersicherung"
+      },
+      "cleaning_lock": {
+        "name": "Reinigungssperre"
+      },
+      "problem": {
+        "name": "Fehler"
+      },
+      "extractor_running": {
+        "name": "Abzug läuft"
+      },
+      "filter_service": {
+        "name": "Geruchsfilter wechseln"
+      },
+      "door": {
+        "name": "Tür"
+      },
+      "oven_filter_warning": {
+        "name": "Filter wechseln"
+      },
+      "front_left_active": {
+        "name": "Vorne links aktiv"
+      },
+      "front_left_residual_heat": {
+        "name": "Vorne links Restwärme"
+      },
+      "front_left_assist_confirmation": {
+        "name": "Vorne links Assist-Bestätigung erforderlich"
+      },
+      "back_left_active": {
+        "name": "Hinten links aktiv"
+      },
+      "back_left_residual_heat": {
+        "name": "Hinten links Restwärme"
+      },
+      "back_left_assist_confirmation": {
+        "name": "Hinten links Assist-Bestätigung erforderlich"
+      },
+      "back_right_active": {
+        "name": "Hinten rechts aktiv"
+      },
+      "back_right_residual_heat": {
+        "name": "Hinten rechts Restwärme"
+      },
+      "back_right_assist_confirmation": {
+        "name": "Hinten rechts Assist-Bestätigung erforderlich"
+      },
+      "front_right_active": {
+        "name": "Vorne rechts aktiv"
+      },
+      "front_right_residual_heat": {
+        "name": "Vorne rechts Restwärme"
+      },
+      "front_right_assist_confirmation": {
+        "name": "Vorne rechts Assist-Bestätigung erforderlich"
+      },
+      "mid_back_active": {
+        "name": "Mitte hinten aktiv"
+      },
+      "mid_back_residual_heat": {
+        "name": "Mitte hinten Restwärme"
+      },
+      "mid_back_assist_confirmation": {
+        "name": "Mitte hinten Assist-Bestätigung erforderlich"
+      },
+      "mid_front_active": {
+        "name": "Mitte vorne aktiv"
+      },
+      "mid_front_residual_heat": {
+        "name": "Mitte vorne Restwärme"
+      },
+      "mid_front_assist_confirmation": {
+        "name": "Mitte vorne Assist-Bestätigung erforderlich"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Aus",
+          "standby": "Standby",
+          "cooking": "Kochen",
+          "paused": "Pausiert",
+          "after_run": "Nachlauf",
+          "error": "Fehler"
+        }
+      },
+      "active_zones": {
+        "name": "Aktive Kochzonen"
+      },
+      "error": {
+        "name": "Fehlercode"
+      },
+      "extractor_mode": {
+        "name": "Abzugsmodus",
+        "state": {
+          "off": "Aus",
+          "manual": "Manuell",
+          "automatic": "Automatik",
+          "power_boost": "Powerstufe (P)",
+          "after_run": "Nachlauf"
+        }
+      },
+      "extractor_fan_level": {
+        "name": "Abzug-Lüfterstufe"
+      },
+      "after_run_end": {
+        "name": "Nachlauf-Ende"
+      },
+      "after_run_duration": {
+        "name": "Nachlaufdauer"
+      },
+      "filter_lifetime": {
+        "name": "Geruchsfilter-Lebensdauer (Rohwert)"
+      },
+      "oven_program": {
+        "name": "Programm",
+        "state": {
+          "none": "Kein Programm",
+          "manual_cooking": "Manuelles Garen",
+          "automatic_cooking": "Automatikprogramm",
+          "special_program": "Sonderprogramm",
+          "cleaning": "Reinigung"
+        }
+      },
+      "oven_program_name": {
+        "name": "Programmname"
+      },
+      "oven_cooking_step": {
+        "name": "Garschritt"
+      },
+      "oven_temperature": {
+        "name": "Garraumtemperatur"
+      },
+      "oven_target_temperature": {
+        "name": "Zieltemperatur"
+      },
+      "oven_humidity": {
+        "name": "Garraumfeuchte"
+      },
+      "oven_target_humidity": {
+        "name": "Zielfeuchte"
+      },
+      "core_temperature": {
+        "name": "Kerntemperatur"
+      },
+      "target_core_temperature": {
+        "name": "Ziel-Kerntemperatur"
+      },
+      "step_end": {
+        "name": "Garschritt-Ende"
+      },
+      "program_end": {
+        "name": "Programmende"
+      },
+      "program_progress": {
+        "name": "Programmfortschritt"
+      },
+      "operating_hours": {
+        "name": "Betriebsstunden"
+      },
+      "front_left_state": {
+        "name": "Vorne links Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "front_left_power_level": {
+        "name": "Vorne links Leistungsstufe"
+      },
+      "front_left_timer_end": {
+        "name": "Vorne links Timer-Ende"
+      },
+      "front_left_keep_warm_mode": {
+        "name": "Vorne links Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "front_left_assist_program": {
+        "name": "Vorne links Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "front_left_assist_phase": {
+        "name": "Vorne links Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "front_left_assist_target_temperature": {
+        "name": "Vorne links Assist-Zieltemperatur"
+      },
+      "back_left_state": {
+        "name": "Hinten links Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "back_left_power_level": {
+        "name": "Hinten links Leistungsstufe"
+      },
+      "back_left_timer_end": {
+        "name": "Hinten links Timer-Ende"
+      },
+      "back_left_keep_warm_mode": {
+        "name": "Hinten links Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "back_left_assist_program": {
+        "name": "Hinten links Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "back_left_assist_phase": {
+        "name": "Hinten links Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "back_left_assist_target_temperature": {
+        "name": "Hinten links Assist-Zieltemperatur"
+      },
+      "back_right_state": {
+        "name": "Hinten rechts Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "back_right_power_level": {
+        "name": "Hinten rechts Leistungsstufe"
+      },
+      "back_right_timer_end": {
+        "name": "Hinten rechts Timer-Ende"
+      },
+      "back_right_keep_warm_mode": {
+        "name": "Hinten rechts Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "back_right_assist_program": {
+        "name": "Hinten rechts Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "back_right_assist_phase": {
+        "name": "Hinten rechts Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "back_right_assist_target_temperature": {
+        "name": "Hinten rechts Assist-Zieltemperatur"
+      },
+      "front_right_state": {
+        "name": "Vorne rechts Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "front_right_power_level": {
+        "name": "Vorne rechts Leistungsstufe"
+      },
+      "front_right_timer_end": {
+        "name": "Vorne rechts Timer-Ende"
+      },
+      "front_right_keep_warm_mode": {
+        "name": "Vorne rechts Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "front_right_assist_program": {
+        "name": "Vorne rechts Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "front_right_assist_phase": {
+        "name": "Vorne rechts Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "front_right_assist_target_temperature": {
+        "name": "Vorne rechts Assist-Zieltemperatur"
+      },
+      "mid_back_state": {
+        "name": "Mitte hinten Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "mid_back_power_level": {
+        "name": "Mitte hinten Leistungsstufe"
+      },
+      "mid_back_timer_end": {
+        "name": "Mitte hinten Timer-Ende"
+      },
+      "mid_back_keep_warm_mode": {
+        "name": "Mitte hinten Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "mid_back_assist_program": {
+        "name": "Mitte hinten Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "mid_back_assist_phase": {
+        "name": "Mitte hinten Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "mid_back_assist_target_temperature": {
+        "name": "Mitte hinten Assist-Zieltemperatur"
+      },
+      "mid_front_state": {
+        "name": "Mitte vorne Zustand",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "power_boost": "Powerstufe (P)",
+          "keep_warm": "Warmhalten",
+          "heat_up": "Ankochautomatik",
+          "assist": "Assist",
+          "residual_heat": "Restwärme"
+        }
+      },
+      "mid_front_power_level": {
+        "name": "Mitte vorne Leistungsstufe"
+      },
+      "mid_front_timer_end": {
+        "name": "Mitte vorne Timer-Ende"
+      },
+      "mid_front_keep_warm_mode": {
+        "name": "Mitte vorne Warmhalten",
+        "state": {
+          "none": "Keine",
+          "melting": "Schmelzen",
+          "keep_warm": "Warmhalten",
+          "simmering": "Köcheln"
+        }
+      },
+      "mid_front_assist_program": {
+        "name": "Mitte vorne Assist-Programm",
+        "state": {
+          "none": "Keines",
+          "pasta": "Kochen (Pasta)",
+          "frying": "Braten",
+          "grill": "Grillen",
+          "steamer": "Dämpfen",
+          "quickstart": "Schnellstart",
+          "warming": "Erwärmen",
+          "coffee": "Kaffee",
+          "hold": "Halten",
+          "other": "Sonstiges"
+        }
+      },
+      "mid_front_assist_phase": {
+        "name": "Mitte vorne Assist-Phase",
+        "state": {
+          "none": "Keine",
+          "preheat": "Vorheizen",
+          "confirmation_required": "Bestätigung erforderlich",
+          "active": "Aktiv",
+          "expired": "Beendet"
+        }
+      },
+      "mid_front_assist_target_temperature": {
+        "name": "Mitte vorne Assist-Zieltemperatur"
+      },
+      "egg_timer_end": {
+        "name": "Eieruhr-Ende"
+      },
+      "step_remaining": {
+        "name": "Garschritt-Restzeit"
+      },
+      "program_remaining": {
+        "name": "Programm-Restzeit"
+      },
+      "egg_timer_remaining": {
+        "name": "Eieruhr-Restzeit"
+      },
+      "programme_result": {
+        "name": "Programmergebnis",
+        "state": {
+          "idle": "Leerlauf",
+          "running": "Läuft",
+          "finished": "Fertig",
+          "stopped": "Abgebrochen"
+        }
+      }
+    },
+    "switch": {
+      "bluetooth_connection": {
+        "name": "Bluetooth-Verbindung erlauben"
+      },
+      "stop_before_end_signal": {
+        "name": "Vor Endsignal stoppen"
+      }
+    },
+    "button": {
+      "stop_program": {
+        "name": "Programm stoppen"
+      }
+    }
+  }
+}
