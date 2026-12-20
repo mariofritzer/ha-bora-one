@@ -125,6 +125,14 @@ def _xbo_overview(body: bytes) -> dict[str, Any]:
     }
 
 
+def _humidity(message: Message, number: int) -> int | None:
+    """Humidity in %, None when the field is absent or negative (a dry mode)."""
+    if not message.has(number):
+        return None
+    value = message.int32(number)
+    return value if value >= 0 else None
+
+
 def decode_overview(body: bytes) -> dict[str, Any]:
     """Decode bs_sys.generic.status.v1.OvenOverview."""
     message = Message(body)
@@ -137,8 +145,9 @@ def decode_overview(body: bytes) -> dict[str, Any]:
         "target_temperature": message.int32(5),
         "current_temperature": message.int32(6),
         # Optional fields: absent means the mode has no humidity, not 0 %.
-        "target_humidity": message.uint(7) if message.has(7) else None,
-        "current_humidity": message.uint(8) if message.has(8) else None,
+        # They are signed: dry modes send negative values (seen: -24 to -100).
+        "target_humidity": _humidity(message, 7),
+        "current_humidity": _humidity(message, 8),
         "step_remaining": message.int32(9),
         "xbo": _optional(message, 10, _xbo_overview),
         "has_hz": message.has(11),

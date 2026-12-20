@@ -572,3 +572,15 @@ async def test_esphome_link_is_encrypted() -> None:
     assert peer.pair_calls == 1
     assert oven.decode_information(await connection.rpc(*oven.get_information()))["fd"]
     await connection.disconnect()
+
+
+def test_negative_humidity_is_unknown() -> None:
+    """Dry modes send negative humidity (int32 as a 10-byte varint), not 18446744073709551516 %."""
+    negative = (1 << 64) - 100  # -100 as the oven encodes it
+    body = wire.uint(7, negative) + wire.uint(8, (1 << 64) - 24) + wire.uint(6, 210)
+    overview = oven.decode_overview(body)
+    assert overview["target_humidity"] is None
+    assert overview["current_humidity"] is None
+    humid = oven.decode_overview(wire.uint(7, 60) + wire.uint(8, 0))
+    assert humid["target_humidity"] == 60
+    assert humid["current_humidity"] == 0
