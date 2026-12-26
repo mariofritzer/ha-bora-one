@@ -46,6 +46,11 @@ from .models import (
 END_STOP_SECONDS = 2
 # A programme that ends with at most this much time left ran to its end.
 FINISHED_WITHIN_SECONDS = 5
+# While a stop before the end signal is due within this time, the periodic
+# refresh is skipped: it holds the connection for several seconds, and a stop
+# command queued behind it can arrive after the programme has already ended.
+# The status stream keeps the values current meanwhile.
+END_STOP_REFRESH_PAUSE_SECONDS = 20
 
 
 def programme_remaining(oven: Oven) -> int | None:
@@ -253,6 +258,9 @@ class BoraOneCoordinator(DataUpdateCoordinator[Cooktop]):
                 await self.device.disconnect()
             return self._offline()
 
+        if self.device.connected and self._end_stop_due():
+            return self._current()
+
         if self.device.connected:
             try:
                 await self.device.refresh()
@@ -448,6 +456,16 @@ class BoraOneCoordinator(DataUpdateCoordinator[Cooktop]):
             self._last_remaining = remaining
 
     @callback
+    def _end_stop_due(self) -> bool:
+        """True while a stop before the end signal is due shortly."""
+        if not self.stop_before_end_signal or self._end_stop_sent or self.data is None:
+            return False
+        oven = self.data.oven
+        if oven is None or not oven.is_running:
+            return False
+        remaining = programme_remaining(oven)
+        return remaining is not None and remaining <= END_STOP_REFRESH_PAUSE_SECONDS
+
     def _maybe_stop_before_end(self, cooktop: Cooktop) -> None:
         oven = cooktop.oven
         if oven is None or not oven.is_running:

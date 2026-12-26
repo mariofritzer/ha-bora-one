@@ -404,6 +404,36 @@ async def test_stop_before_end_step_time(
     assert peer.requests.count(stop_path) == 1
 
 
+async def test_no_refresh_while_stop_before_end_is_due(
+    hass: HomeAssistant, bluetooth: FakeBluetooth, peer: FakeBoraPeer
+) -> None:
+    """The periodic refresh must not hold the connection when the stop is due."""
+    oven_peer(peer, **RUNNING)
+    entry = await _setup(hass)
+    coordinator = entry.runtime_data
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": f"switch.{P}_stop_before_end_signal"}, blocking=True
+    )
+
+    def status_reads() -> int:
+        return peer.requests.count(oven.get_status()[0])
+
+    # Far from the end: the refresh reads the statuses as usual.
+    peer.push(oven.STREAM_PATH, device_status(**{**RUNNING, "program_remaining": 300}))
+    await hass.async_block_till_done()
+    before = status_reads()
+    await coordinator.async_refresh()
+    assert status_reads() > before
+
+    # Shortly before the end: the refresh is skipped, the stream keeps the values.
+    peer.push(oven.STREAM_PATH, device_status(**{**RUNNING, "program_remaining": 15}))
+    await hass.async_block_till_done()
+    before = status_reads()
+    await coordinator.async_refresh()
+    assert status_reads() == before
+    assert _state(hass, f"binary_sensor.{P}_bluetooth_connection") == "on"
+
+
 async def test_programme_result(
     hass: HomeAssistant, bluetooth: FakeBluetooth, peer: FakeBoraPeer
 ) -> None:
